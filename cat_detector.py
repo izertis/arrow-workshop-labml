@@ -7,7 +7,7 @@ import sys
 import random
 import numpy as np
 from PIL import Image
-import tflite_runtime.interpreter as tflite
+import ai_edge_litert.interpreter as litert
 
 SCRIPT_PATH = os.path.abspath(__file__)
 LABEL_FILE = os.path.join(os.path.dirname(SCRIPT_PATH), 'labels.txt')
@@ -17,7 +17,7 @@ INPUT_STD = 127.5
 VELA_MODEL = os.path.join(os.path.dirname(SCRIPT_PATH), 'mobilenet_v1_1.0_224_quant_vela.tflite')
 ALT_MODEL = os.path.join(os.path.dirname(SCRIPT_PATH), 'mobilenet_v1_1.0_224_quant.tflite')
 POOL_IMAGES = os.path.join(os.path.dirname(SCRIPT_PATH), 'pool')
-EXT_DELEGATE = '/usr/lib/libethosu_delegate.so'
+EXT_DELEGATE = '/usr/lib/liblitert_ethosu_delegate.so'
 
 def parse_arguments(parser):
     # Create mutually exclusive group for image and pool arguments
@@ -72,7 +72,7 @@ def parse_delegate_options(options_str):
 
 def load_delegate(ext_delegate_options):
     if os.path.exists(EXT_DELEGATE):
-        return [tflite.load_delegate(EXT_DELEGATE, ext_delegate_options)]
+        return [litert.load_delegate(EXT_DELEGATE, ext_delegate_options)]
     return None
 
 def check_model():
@@ -85,7 +85,7 @@ def check_model():
         sys.exit(1)
 
 def prepare_interpreter(ext_delegate):
-    interpreter = tflite.Interpreter(
+    interpreter = litert.Interpreter(
         model_path=check_model(),
         experimental_delegates=ext_delegate)
     interpreter.allocate_tensors()
